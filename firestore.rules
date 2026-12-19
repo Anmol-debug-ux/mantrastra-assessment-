@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDocPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasUserDoc() {
+      return isSignedIn() && exists(userDocPath());
+    }
+
+    function userData() {
+      return get(userDocPath()).data;
+    }
+
+    function isActiveUser() {
+      return hasUserDoc() && userData().active == true;
+    }
+
+    function isAdmin() {
+      return isActiveUser()
+        && userData().role == 'admin'
+        && request.auth.token.role == 'admin';
+    }
+
+    function isMember() {
+      return isActiveUser() && userData().role == 'member';
+    }
+
+    function isOwner(uid) {
+      return isActiveUser() && request.auth.uid == uid;
+    }
+
+    // Users can only read their own profile; admin can read all profiles.
+    // All mutations happen through trusted server-side Admin SDK endpoints.
+    match /users/{uid} {
+      allow read: if isAdmin() || isOwner(uid);
+      allow write: if false;
+    }
+
+    // Username -> UID lookup and mapped authentication emails are strictly server-only.
+    match /usernames/{normalizedUsername} {
+      allow read, write: if false;
+    }
+
+    match /userAuthMeta/{uid} {
+      allow read, write: if false;
+    }
+
+    // Quiz library and questions are readable only by admin directly.
+    // Members receive active exam questions strictly through the verified server API
+    // once their scheduled attempt is officially started.
+    match /quizzes/{quizId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /questions/{questionId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    // Answer keys and explanations are NEVER readable by clients.
+    match /questionKeys/{questionId} {
+      allow read, write: if false;
+    }
+
+    // Schedules: members can read only non-draft schedules assigned to them.
+    match /schedules/{scheduleId} {
+      allow read: if isAdmin() || (
+        isMember()
+        && resource.data.status != 'draft'
+        && request.auth.uid in resource.data.participantUids
+      );
+      allow write: if false;
+    }
+
+    // Attempts contain progress metadata only (no scores or answer keys).
+    match /attempts/{attemptId} {
+      allow read: if isAdmin() || (
+        isMember() && resource.data.uid == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    // Raw member responses: owner or admin can read; only server API can write.
+    match /attemptResponses/{attemptId} {
+      allow read: if isAdmin() || (
+        isMember() && resource.data.uid == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    // Results: strictly hidden from members until released == true AND owner matches.
+    match /results/{resultId} {
+      allow read: if isAdmin() || (
+        isMember()
+        && resource.data.uid == request.auth.uid
+        && resource.data.released == true
+      );
+      allow write: if false;
+    }
+
+    // Notifications: recipient or admin only.
+    match /notifications/{notificationId} {
+      allow read: if isAdmin() || (
+        isMember() && resource.data.recipientUid == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    // Reschedule history: admin reads all, member reads only their own history.
+    match /rescheduleHistory/{historyId} {
+      allow read: if isAdmin() || (
+        isMember() && resource.data.uid == request.auth.uid
+      );
+      allow write: if false;
+    }
+
+    // Admin-only governance collections.
+    match /auditLogs/{logId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /settings/{docId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /passwordRecoveryRequests/{reqId} {
+      allow read: if isAdmin();
+      allow write: if false;
+    }
+
+    match /rateLimits/{key} {
+      allow read, write: if false;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
