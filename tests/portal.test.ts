@@ -182,6 +182,19 @@ describe('Domain Logic: Shuffle, Grading, Analytics & Rankings', () => {
     assert.ok(evaluated.weaknesses.length > 0);
     assert.ok(evaluated.recommendations.length > 0);
 
+    // Ensure zero `undefined` values exist anywhere (Cloud Firestore rejects undefined)
+    function assertNoUndefined(val: unknown, trail = 'root') {
+      assert.notEqual(val, undefined, `Unexpected undefined at ${trail}`);
+      if (Array.isArray(val)) {
+        val.forEach((item, i) => assertNoUndefined(item, `${trail}[${i}]`));
+      } else if (val && typeof val === 'object') {
+        for (const [k, v] of Object.entries(val)) {
+          assertNoUndefined(v, `${trail}.${k}`);
+        }
+      }
+    }
+    assertNoUndefined(evaluated);
+
     const analytics = computeMemberAnalytics(
       { uid: 'u1', name: 'Amit Che', username: 'amit che' },
       [

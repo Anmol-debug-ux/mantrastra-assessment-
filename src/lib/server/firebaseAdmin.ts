@@ -77,8 +77,24 @@ export function getAdminAuth(): Auth {
   return getAuth(getAdminApp());
 }
 
+const globalForFirebase = globalThis as typeof globalThis & {
+  __mantrastraAdminDb?: Firestore;
+  __mantrastraDbSettingsApplied?: boolean;
+};
+
 export function getAdminDb(): Firestore {
-  return getFirestore(getAdminApp());
+  if (!globalForFirebase.__mantrastraAdminDb) {
+    globalForFirebase.__mantrastraAdminDb = getFirestore(getAdminApp());
+  }
+  if (!globalForFirebase.__mantrastraDbSettingsApplied) {
+    try {
+      globalForFirebase.__mantrastraAdminDb.settings({ ignoreUndefinedProperties: true });
+    } catch {
+      // Settings already applied in this process instance
+    }
+    globalForFirebase.__mantrastraDbSettingsApplied = true;
+  }
+  return globalForFirebase.__mantrastraAdminDb;
 }
 
 /**
