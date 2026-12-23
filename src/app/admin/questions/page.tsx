@@ -150,12 +150,12 @@ export default function AdminQuestionBankPage() {
                 </div>
                 <p className="text-sm text-white font-medium leading-relaxed">{q.prompt}</p>
                 {q.codeSnippet && (
-                  <pre className="rounded-lg bg-[#040812] border border-slate-800 p-2.5 font-mono text-[11px] text-blue-200 overflow-x-auto flex items-start gap-2">
+                  <pre className="rounded-lg bg-[#f1e9dc] border border-[#d8ccbb] p-2.5 font-mono text-[11px] text-blue-200 overflow-x-auto flex items-start gap-2">
                     <Code2 className="h-3.5 w-3.5 text-slate-500 shrink-0 mt-0.5" />
                     <code>{q.codeSnippet}</code>
                   </pre>
                 )}
-                <div className="flex items-start gap-2 text-emerald-200/95 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
+                <div className="flex items-start gap-2 text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-lg px-3 py-2">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
                   <span>
                     <strong className="uppercase">{q.correctOptionId}:</strong>{' '}

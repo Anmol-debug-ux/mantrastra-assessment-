@@ -57,7 +57,7 @@ export default function MemberResultDetailPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h1 className="text-lg font-bold text-white">Report Unavailable</h1>
+          <h1 className="font-serif text-2xl font-normal text-white">Report Unavailable</h1>
           <p className="text-xs text-slate-300 leading-relaxed">
             {error || 'Results will be announced soon.'}
           </p>
@@ -82,7 +82,7 @@ export default function MemberResultDetailPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Dashboard
           </Link>
-          <h1 className="text-xl sm:text-2xl font-bold text-white">{result.quizTitle}</h1>
+          <h1 className="font-serif text-2xl sm:text-3xl font-normal text-white">{result.quizTitle}</h1>
           <p className="text-xs text-slate-400 mt-0.5">
             Submitted {formatDateTime(result.submittedAt)} · Released{' '}
             {formatDateTime(result.releasedAt)}
@@ -200,7 +200,7 @@ export default function MemberResultDetailPage() {
 
             <p className="text-sm font-medium text-white leading-relaxed">{q.prompt}</p>
             {q.codeSnippet && (
-              <pre className="rounded-xl bg-[#040812] border border-slate-800 p-3 font-mono text-[11px] text-blue-200 overflow-x-auto flex items-start gap-2">
+              <pre className="rounded-xl bg-[#f1e9dc] border border-[#d8ccbb] p-3 font-mono text-[11px] text-blue-200 overflow-x-auto flex items-start gap-2">
                 <Code2 className="h-3.5 w-3.5 text-slate-500 shrink-0 mt-0.5" />
                 <code>{q.codeSnippet}</code>
               </pre>

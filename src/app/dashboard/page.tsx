@@ -12,16 +12,16 @@ import {
   CheckCircle2,
   Bell,
   BarChart3,
-  KeyRound,
   LogOut,
   AlertTriangle,
   EyeOff,
   ArrowRight,
   History,
   Lock,
+  User,
 } from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
-import { BrandLogo } from '@/components/BrandLogo';
+import { BottomNav, ProgressHero, StartPill, UpNextRow } from '@/components/HomeKit';
 import { ChangePasswordModal } from '@/components/ChangePasswordModal';
 import {
   DifficultyAccuracyChart,
@@ -94,6 +94,26 @@ function formatCountdown(ms: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function formatRowTime(timestamp: number, now: number): string {
+  const dt = new Date(timestamp);
+  const today = new Date(now);
+  const sameDay =
+    dt.getFullYear() === today.getFullYear() &&
+    dt.getMonth() === today.getMonth() &&
+    dt.getDate() === today.getDate();
+  if (sameDay) {
+    return dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+  return dt.toLocaleDateString([], { month: 'short', day: 'numeric' });
+}
+
+function getGreeting(now: number): string {
+  const hour = new Date(now).getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export default function MemberDashboardPage() {
   const router = useRouter();
   const { user, mode, loading: authLoading, logout } = useAuth();
@@ -111,6 +131,7 @@ export default function MemberDashboardPage() {
   const [serverOffset, setServerOffset] = useState(0);
   const [tick, setTick] = useState(0);
   const [pwOpen, setPwOpen] = useState(false);
+  const [expandedScheduleId, setExpandedScheduleId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -207,40 +228,203 @@ export default function MemberDashboardPage() {
 
   const serverNow = tick + serverOffset;
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const firstName = user.name.trim().split(/\s+/)[0] || user.name;
+  const userInitial = firstName.charAt(0).toUpperCase() || 'M';
+  const todayLabel = new Date(serverNow).toLocaleDateString([], {
+    weekday: 'long',
+    month: 'short',
+    day: 'numeric',
+  });
+
+  const nonCancelledSchedules = schedules.filter((s) => s.memberAction !== 'cancelled');
+  const heroTotal = nonCancelledSchedules.length;
+  const heroDone = nonCancelledSchedules.filter(
+    (s) => s.memberAction === 'submitted_hidden' || s.memberAction === 'released'
+  ).length;
+
+  const isScheduleCanResume = (s: MemberSchedule) =>
+    s.memberAction === 'resume' && (s.activeAttemptExpiresAt ?? 0) > serverNow;
+  const isScheduleCanStart = (s: MemberSchedule) => {
+    const windowOpen = serverNow >= s.startAt && serverNow < s.endAt;
+    return s.memberAction === 'can_start' || (s.memberAction === 'upcoming' && windowOpen);
+  };
+
+  const upNextSchedules = schedules
+    .filter(
+      (s) =>
+        isScheduleCanResume(s) ||
+        isScheduleCanStart(s) ||
+        (s.memberAction === 'upcoming' && serverNow < s.startAt)
+    )
+    .sort((a, b) => a.startAt - b.startAt);
+
+  const upNextIds = new Set(upNextSchedules.map((s) => s.id));
+  const otherSchedules = schedules.filter((s) => !upNextIds.has(s.id));
+
+  const primaryActionSchedule =
+    upNextSchedules.find((s) => isScheduleCanResume(s)) ??
+    upNextSchedules.find((s) => isScheduleCanStart(s)) ??
+    null;
+
+  function renderScheduleCard(s: MemberSchedule) {
+    const notYetStarted = serverNow < s.startAt;
+    const canStart = isScheduleCanStart(s);
+    const canResume = isScheduleCanResume(s);
+
+    return (
+      <GlassCard key={s.id} className="p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <Badge tone={s.quizSubject === 'git' ? 'blue' : 'violet'}>
+              {s.quizSubject === 'git' ? 'Git & GitHub' : 'Prompt Engineering'}
+            </Badge>
+            <Badge tone={statusBadgeTone(s.status)}>
+              {humanizeStatus(s.status)}
+            </Badge>
+            {s.isIndividualReschedule && (
+              <Badge tone="cyan">Rescheduled For You</Badge>
+            )}
+          </div>
+          <span className="inline-flex items-center gap-1 text-xs text-slate-400">
+            <Clock className="h-3.5 w-3.5 text-blue-400" />
+            {s.durationMinutes} min limit
+          </span>
+        </div>
+
+        <div>
+          <h3 className="text-base font-bold text-white">{s.title}</h3>
+          <p className="text-xs text-slate-400 mt-0.5">{s.quizTitle}</p>
+          {s.instructions && (
+            <p className="text-xs text-slate-300/90 mt-2 leading-relaxed">
+              {s.instructions}
+            </p>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-slate-950/60 border border-white/[0.06] px-3.5 py-2.5 text-[11px] text-slate-400">
+          <div>
+            Opens: <strong className="text-slate-200">{formatDateTime(s.startAt)}</strong>
+          </div>
+          <div>
+            Closes: <strong className="text-slate-200">{formatDateTime(s.endAt)}</strong>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          {canResume ? (
+            <>
+              <span className="text-xs text-emerald-300 font-medium tabular-nums">
+                In progress · {s.answeredCount}/{s.totalQuestions} answered ·{' '}
+                {formatCountdown((s.activeAttemptExpiresAt ?? serverNow) - serverNow)} left
+              </span>
+              <Button
+                variant="success"
+                onClick={() => router.push(`/exam/${s.id}`)}
+              >
+                <RotateCcw className="h-4 w-4" />
+                Resume Quiz
+              </Button>
+            </>
+          ) : s.memberAction === 'submitted_hidden' ? (
+            <>
+              <div className="flex items-center gap-2 text-xs text-amber-300">
+                <EyeOff className="h-4 w-4 text-amber-400" />
+                Submitted · Results will be announced soon.
+              </div>
+              <Badge tone="amber">Under Evaluation</Badge>
+            </>
+          ) : s.memberAction === 'released' && s.releasedResultId ? (
+            <>
+              <span className="text-xs text-emerald-300 font-medium">
+                Your result has been released!
+              </span>
+              <Link href={`/results/${s.releasedResultId}`}>
+                <Button size="sm" variant="primary">
+                  View Report
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </>
+          ) : s.memberAction === 'cancelled' ? (
+            <span className="text-xs text-rose-300">
+              This schedule was cancelled by the team leader.
+            </span>
+          ) : s.memberAction === 'missed' ? (
+            <span className="text-xs text-rose-300">
+              Window ended. Contact the team leader if you need rescheduling.
+            </span>
+          ) : notYetStarted ? (
+            <>
+              <div className="flex items-center gap-2 text-xs text-blue-300 tabular-nums">
+                <Clock className="h-4 w-4" />
+                Starts in <strong>{formatCountdown(s.startAt - serverNow)}</strong>
+              </div>
+              <Button disabled variant="secondary">
+                <Lock className="h-3.5 w-3.5" />
+                Locked Until Start
+              </Button>
+            </>
+          ) : canStart ? (
+            <>
+              <span className="text-xs text-emerald-300 tabular-nums">
+                Window live · Closes in {formatCountdown(s.endAt - serverNow)}
+              </span>
+              <Button
+                variant="violet"
+                onClick={() => router.push(`/exam/${s.id}`)}
+              >
+                <Play className="h-4 w-4" />
+                Start Quiz
+              </Button>
+            </>
+          ) : null}
+        </div>
+      </GlassCard>
+    );
+  }
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#060c1b]/85 backdrop-blur-xl">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 min-w-0">
-            <BrandLogo compact />
-            <div className="min-w-0">
-              <div className="text-sm font-bold text-white truncate">
-                Welcome, {user.name}
-              </div>
-              <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                <span>@{user.username}</span>
-                <Badge tone="blue">Team Member</Badge>
-                {mode === 'local-test' && <Badge tone="amber">QA Mode</Badge>}
-              </div>
+    <div className="min-h-screen flex flex-col bg-[#f5efe4]">
+      {/* Top Header */}
+      <header className="sticky top-0 z-20 border-b border-white/[0.07] bg-[#fffaf2]/90 backdrop-blur-xl">
+        <div className="max-w-md lg:max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-start sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 text-[11px] font-medium text-slate-400">
+              <span>{todayLabel}</span>
+              <span>·</span>
+              <span>@{user.username}</span>
+              {mode === 'local-test' && <Badge tone="amber">QA Mode</Badge>}
             </div>
+            <h1 className="font-serif text-3xl font-normal leading-tight text-white mt-0.5 truncate">
+              {getGreeting(serverNow)},{' '}
+              <i className="text-[#c98528]">{firstName}</i>
+            </h1>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Button size="sm" variant="secondary" onClick={() => setPwOpen(true)}>
-              <KeyRound className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Change Password</span>
-            </Button>
-            <Button size="sm" variant="danger" onClick={handleLogout}>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={handleLogout}
+              aria-label="Logout"
+            >
               <LogOut className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Logout</span>
             </Button>
+            <button
+              type="button"
+              onClick={() => setPwOpen(true)}
+              aria-label="Open profile and password settings"
+              title="Change Password"
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[#1f1914] text-sm font-semibold text-[#fff7ea] ring-2 ring-[#ebe1d1] transition-transform hover:scale-105"
+            >
+              {userInitial}
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-7 space-y-6">
+      <main className="flex-1 max-w-md lg:max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 pb-28 lg:pb-7 space-y-6">
         {user.mustChangePassword && (
           <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-100">
             <div className="flex items-center gap-2">
@@ -253,26 +437,8 @@ export default function MemberDashboardPage() {
           </div>
         )}
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-          {[
-            { label: 'Scheduled Quizzes', val: schedules.length, icon: CalendarClock, tone: 'text-blue-400' },
-            { label: 'Awaiting Results', val: unreleased.length, icon: EyeOff, tone: 'text-amber-400' },
-            { label: 'Released Reports', val: released.length, icon: CheckCircle2, tone: 'text-emerald-400' },
-            { label: 'Notifications', val: unreadCount, icon: Bell, tone: 'text-violet-400' },
-          ].map((s) => (
-            <GlassCard key={s.label} className="p-4 flex items-center justify-between gap-2">
-              <div>
-                <div className="text-[11px] text-slate-400">{s.label}</div>
-                <div className="mt-1 text-2xl font-bold text-white tabular-nums">{s.val}</div>
-              </div>
-              <s.icon className={`h-5 w-5 ${s.tone}`} />
-            </GlassCard>
-          ))}
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap gap-2">
+        {/* Navigation Tabs (desktop only — mobile uses floating BottomNav) */}
+        <div className="hidden lg:flex flex-wrap gap-2">
           {[
             { id: 'assessments', label: 'Scheduled Assessments', icon: CalendarClock },
             { id: 'results', label: `My Results (${released.length + unreleased.length})`, icon: CheckCircle2 },
@@ -283,8 +449,8 @@ export default function MemberDashboardPage() {
               onClick={() => setTab(t.id as 'assessments' | 'results' | 'analytics')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold border cursor-pointer transition-all ${
                 tab === t.id
-                  ? 'bg-blue-600/20 border-blue-400/35 text-white'
-                  : 'bg-white/[0.03] border-white/[0.08] text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#1f1914] border-[#1f1914] text-[#fff7ea]'
+                  : 'bg-[#fffaf2] border-[#ebe1d1] text-slate-400 hover:text-slate-100'
               }`}
             >
               <t.icon className="h-3.5 w-3.5" />
@@ -295,134 +461,93 @@ export default function MemberDashboardPage() {
 
         {/* TAB 1: Assessments */}
         {tab === 'assessments' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-8 space-y-4">
-              {schedules.length === 0 ? (
-                <EmptyState
-                  icon={CalendarClock}
-                  title="No quizzes scheduled yet"
-                  description="Assigned assessments appear here automatically once the team leader publishes a schedule."
-                />
-              ) : (
-                schedules.map((s) => {
-                  const notYetStarted = serverNow < s.startAt;
-                  const windowOpen = serverNow >= s.startAt && serverNow < s.endAt;
-                  const canStart =
-                    s.memberAction === 'can_start' ||
-                    (s.memberAction === 'upcoming' && windowOpen);
-                  const canResume = s.memberAction === 'resume' && (s.activeAttemptExpiresAt ?? 0) > serverNow;
-
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-8 space-y-5">
+              {/* Hero Progress Card + Quick Start Pill */}
+              <div className="space-y-3">
+                <ProgressHero done={heroDone} total={heroTotal} />
+                {primaryActionSchedule && (() => {
+                  const resume = isScheduleCanResume(primaryActionSchedule);
+                  const detail = resume
+                    ? `${primaryActionSchedule.quizTitle} · ${formatCountdown(
+                        (primaryActionSchedule.activeAttemptExpiresAt ?? serverNow) - serverNow
+                      )} left`
+                    : `${primaryActionSchedule.quizTitle} · Closes ${formatCountdown(
+                        primaryActionSchedule.endAt - serverNow
+                      )}`;
                   return (
-                    <GlassCard key={s.id} className="p-5 space-y-4">
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <Badge tone={s.quizSubject === 'git' ? 'blue' : 'violet'}>
-                            {s.quizSubject === 'git' ? 'Git & GitHub' : 'Prompt Engineering'}
-                          </Badge>
-                          <Badge tone={statusBadgeTone(s.status)}>
-                            {humanizeStatus(s.status)}
-                          </Badge>
-                          {s.isIndividualReschedule && (
-                            <Badge tone="cyan">Rescheduled For You</Badge>
-                          )}
-                        </div>
-                        <span className="inline-flex items-center gap-1 text-xs text-slate-400">
-                          <Clock className="h-3.5 w-3.5 text-blue-400" />
-                          {s.durationMinutes} min limit
-                        </span>
-                      </div>
-
-                      <div>
-                        <h3 className="text-base font-bold text-white">{s.title}</h3>
-                        <p className="text-xs text-slate-400 mt-0.5">{s.quizTitle}</p>
-                        {s.instructions && (
-                          <p className="text-xs text-slate-300/90 mt-2 leading-relaxed">
-                            {s.instructions}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded-xl bg-slate-950/60 border border-white/[0.06] px-3.5 py-2.5 text-[11px] text-slate-400">
-                        <div>
-                          Opens: <strong className="text-slate-200">{formatDateTime(s.startAt)}</strong>
-                        </div>
-                        <div>
-                          Closes: <strong className="text-slate-200">{formatDateTime(s.endAt)}</strong>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        {canResume ? (
-                          <>
-                            <span className="text-xs text-emerald-300 font-medium tabular-nums">
-                              In progress · {s.answeredCount}/{s.totalQuestions} answered ·{' '}
-                              {formatCountdown((s.activeAttemptExpiresAt ?? serverNow) - serverNow)} left
-                            </span>
-                            <Button
-                              variant="success"
-                              onClick={() => router.push(`/exam/${s.id}`)}
-                            >
-                              <RotateCcw className="h-4 w-4" />
-                              Resume Quiz
-                            </Button>
-                          </>
-                        ) : s.memberAction === 'submitted_hidden' ? (
-                          <>
-                            <div className="flex items-center gap-2 text-xs text-amber-200">
-                              <EyeOff className="h-4 w-4 text-amber-400" />
-                              Submitted · Results will be announced soon.
-                            </div>
-                            <Badge tone="amber">Under Evaluation</Badge>
-                          </>
-                        ) : s.memberAction === 'released' && s.releasedResultId ? (
-                          <>
-                            <span className="text-xs text-emerald-300 font-medium">
-                              Your result has been released!
-                            </span>
-                            <Link href={`/results/${s.releasedResultId}`}>
-                              <Button size="sm" variant="primary">
-                                View Report
-                                <ArrowRight className="h-3.5 w-3.5" />
-                              </Button>
-                            </Link>
-                          </>
-                        ) : s.memberAction === 'cancelled' ? (
-                          <span className="text-xs text-rose-300">
-                            This schedule was cancelled by the team leader.
-                          </span>
-                        ) : s.memberAction === 'missed' ? (
-                          <span className="text-xs text-rose-300">
-                            Window ended. Contact the team leader if you need rescheduling.
-                          </span>
-                        ) : notYetStarted ? (
-                          <>
-                            <div className="flex items-center gap-2 text-xs text-blue-300 tabular-nums">
-                              <Clock className="h-4 w-4" />
-                              Starts in <strong>{formatCountdown(s.startAt - serverNow)}</strong>
-                            </div>
-                            <Button disabled variant="secondary">
-                              <Lock className="h-3.5 w-3.5" />
-                              Locked Until Start
-                            </Button>
-                          </>
-                        ) : canStart ? (
-                          <>
-                            <span className="text-xs text-emerald-300 tabular-nums">
-                              Window live · Closes in {formatCountdown(s.endAt - serverNow)}
-                            </span>
-                            <Button
-                              variant="violet"
-                              onClick={() => router.push(`/exam/${s.id}`)}
-                            >
-                              <Play className="h-4 w-4" />
-                              Start Quiz
-                            </Button>
-                          </>
-                        ) : null}
-                      </div>
-                    </GlassCard>
+                    <StartPill
+                      label={resume ? 'Resume quiz' : 'Start quiz'}
+                      detail={detail}
+                      onClick={() => router.push(`/exam/${primaryActionSchedule.id}`)}
+                    />
                   );
-                })
+                })()}
+              </div>
+
+              {/* Up Next */}
+              <section className="space-y-2.5">
+                <div className="flex items-center justify-between px-0.5">
+                  <h2 className="font-serif text-xl font-normal text-white">Up next</h2>
+                  <span className="text-[11px] font-medium text-slate-400">
+                    {upNextSchedules.length} scheduled
+                  </span>
+                </div>
+
+                {schedules.length === 0 ? (
+                  <EmptyState
+                    icon={CalendarClock}
+                    title="No quizzes scheduled yet"
+                    description="Assigned assessments appear here automatically once the team leader publishes a schedule."
+                  />
+                ) : upNextSchedules.length === 0 ? (
+                  <div className="glass-card px-4 py-5 text-center text-xs text-slate-400">
+                    No active or upcoming tests right now.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {upNextSchedules.map((s) => {
+                      const canResume = isScheduleCanResume(s);
+                      const canStart = isScheduleCanStart(s);
+                      const expanded = expandedScheduleId === s.id;
+                      const sub = canResume
+                        ? `${s.quizTitle} · ${s.answeredCount}/${s.totalQuestions} answered · ${formatCountdown(
+                            (s.activeAttemptExpiresAt ?? serverNow) - serverNow
+                          )} left`
+                        : canStart
+                          ? `${s.quizTitle} · Live · Closes in ${formatCountdown(s.endAt - serverNow)}`
+                          : `${s.quizTitle} · Starts in ${formatCountdown(s.startAt - serverNow)}`;
+
+                      return (
+                        <div key={s.id} className="space-y-2">
+                          <UpNextRow
+                            time={formatRowTime(s.startAt, serverNow)}
+                            title={s.title}
+                            sub={sub}
+                            tag={`${s.durationMinutes} min`}
+                            active={canResume || canStart}
+                            onClick={() =>
+                              setExpandedScheduleId((prev) => (prev === s.id ? null : s.id))
+                            }
+                          />
+                          {expanded && renderScheduleCard(s)}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+
+              {/* Submitted / Released / Missed / Cancelled */}
+              {otherSchedules.length > 0 && (
+                <section className="space-y-3 pt-1">
+                  <h2 className="font-serif text-xl font-normal text-white px-0.5">
+                    Completed &amp; past
+                  </h2>
+                  <div className="space-y-3">
+                    {otherSchedules.map((s) => renderScheduleCard(s))}
+                  </div>
+                </section>
               )}
             </div>
 
@@ -474,7 +599,7 @@ export default function MemberDashboardPage() {
                         className="rounded-xl border border-violet-500/20 bg-violet-500/8 p-3 text-[11px] text-slate-200 space-y-1"
                       >
                         <div className="font-semibold">{h.quizTitle}</div>
-                        <div className="text-violet-200">
+                        <div className="text-violet-300">
                           New window: {formatDateTime(h.newStartAt)}
                         </div>
                         <div className="text-slate-400">{h.reason}</div>
@@ -634,6 +759,35 @@ export default function MemberDashboardPage() {
           </div>
         )}
       </main>
+
+      <BottomNav
+        items={[
+          {
+            label: 'Tests',
+            icon: CalendarClock,
+            active: tab === 'assessments',
+            onClick: () => setTab('assessments'),
+          },
+          {
+            label: 'Results',
+            icon: CheckCircle2,
+            active: tab === 'results',
+            onClick: () => setTab('results'),
+          },
+          {
+            label: 'Stats',
+            icon: BarChart3,
+            active: tab === 'analytics',
+            onClick: () => setTab('analytics'),
+          },
+          {
+            label: 'Profile',
+            icon: User,
+            active: pwOpen,
+            onClick: () => setPwOpen(true),
+          },
+        ]}
+      />
 
       <ChangePasswordModal
         open={pwOpen}

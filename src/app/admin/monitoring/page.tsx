@@ -436,7 +436,7 @@ export default function AdminMonitoringPage() {
             />
           </div>
           {(resTarget?.status === 'submitted' || resTarget?.status === 'expired_submitted') && (
-            <label className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200 cursor-pointer">
+            <label className="flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-300 cursor-pointer">
               <input
                 type="checkbox"
                 checked={authorizeRetake}

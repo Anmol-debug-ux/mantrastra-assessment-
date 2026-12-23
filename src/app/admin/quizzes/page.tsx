@@ -185,7 +185,7 @@ export default function AdminQuizLibraryPage() {
                       <div className="text-[10px] text-slate-500">Total Marks</div>
                     </div>
                     <div>
-                      <Clock className="h-3.5 w-3.5 text-cyan-400 mx-auto" />
+                      <Clock className="h-3.5 w-3.5 text-cyan-300 mx-auto" />
                       <div className="mt-1 text-xs font-bold text-white tabular-nums">
                         {quiz.durationMinutes}m
                       </div>

@@ -352,7 +352,7 @@ export default function LiveExamPage() {
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400 ring-1 ring-emerald-400/30">
             <CheckCircle2 className="h-9 w-9" />
           </div>
-          <h1 className="text-xl sm:text-2xl font-extrabold tracking-wide text-white">
+          <h1 className="font-serif text-2xl sm:text-3xl font-normal tracking-wide text-white">
             {submittedConfirmation.headline}
           </h1>
           <div className="space-y-2.5 text-sm text-slate-300 leading-relaxed">
@@ -379,7 +379,7 @@ export default function LiveExamPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-500/15 text-rose-400">
             <AlertTriangle className="h-6 w-6" />
           </div>
-          <h1 className="text-lg font-bold text-white">Cannot Access Examination</h1>
+          <h1 className="font-serif text-2xl font-normal text-white">Cannot Access Examination</h1>
           <p className="text-xs text-slate-300 leading-relaxed">
             {fatalError || 'Examination session could not be loaded.'}
           </p>
@@ -401,12 +401,12 @@ export default function LiveExamPage() {
   const isWarning = remainingSeconds <= 300 && !isUrgent;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050914]">
+    <div className="min-h-screen flex flex-col bg-[#f5efe4]">
       {/* Sticky Minimal Exam Header — Zero distracting animations */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#070d1d]/95 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#ebe1d1] bg-[#fffaf2]/95 backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-sm sm:text-base font-bold text-white truncate">
+            <h1 className="font-serif text-xl sm:text-2xl font-normal text-white truncate">
               {attempt.quizTitle}
             </h1>
             <div className="flex items-center gap-3 text-[11px] text-slate-400 mt-0.5 tabular-nums">
@@ -446,7 +446,7 @@ export default function LiveExamPage() {
                 isUrgent
                   ? 'border-rose-500/60 bg-rose-500/15 text-rose-300'
                   : isWarning
-                    ? 'border-amber-500/50 bg-amber-500/12 text-amber-200'
+                    ? 'border-amber-500/50 bg-amber-500/12 text-amber-300'
                     : 'border-blue-500/30 bg-blue-500/10 text-blue-200'
               )}
               aria-live="polite"
@@ -487,7 +487,7 @@ export default function LiveExamPage() {
                 className={cn(
                   'inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-medium cursor-pointer transition-colors',
                   reviewFlags[currentQ.id]
-                    ? 'border-amber-400/50 bg-amber-500/18 text-amber-200'
+                    ? 'border-amber-400/50 bg-amber-500/18 text-amber-300'
                     : 'border-slate-700/80 bg-slate-900/60 text-slate-300 hover:border-slate-600'
                 )}
               >
@@ -501,7 +501,7 @@ export default function LiveExamPage() {
             </p>
 
             {currentQ.codeSnippet && (
-              <div className="rounded-xl bg-[#040710] border border-slate-800 p-4 overflow-x-auto">
+              <div className="rounded-xl bg-[#f1e9dc] border border-[#d8ccbb] p-4 overflow-x-auto">
                 <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-500 mb-2">
                   <Code2 className="h-3.5 w-3.5" /> Reference Snippet
                 </div>
@@ -606,9 +606,9 @@ export default function LiveExamPage() {
                       isMarked && isAnswered
                         ? 'border-amber-400/70 bg-amber-500/25 text-amber-100'
                         : isMarked
-                          ? 'border-amber-400/60 bg-amber-500/15 text-amber-200'
+                          ? 'border-amber-400/60 bg-amber-500/15 text-amber-300'
                           : isAnswered
-                            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-200'
+                            ? 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300'
                             : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-600'
                     )}
                     aria-label={`Go to question ${idx + 1}`}
@@ -674,7 +674,7 @@ export default function LiveExamPage() {
             </div>
           </div>
           {unansweredCount > 0 && (
-            <p className="text-xs text-amber-200/90">
+            <p className="text-xs text-amber-300">
               You still have {unansweredCount} unanswered question
               {unansweredCount === 1 ? '' : 's'}. You can go back to answer them before submitting.
             </p>

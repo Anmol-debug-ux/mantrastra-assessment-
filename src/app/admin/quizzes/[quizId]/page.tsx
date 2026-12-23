@@ -319,7 +319,7 @@ export default function AdminQuizDetailPage() {
                 </p>
 
                 {q.codeSnippet && (
-                  <div className="rounded-xl bg-[#040812] border border-slate-800 p-3.5 overflow-x-auto">
+                  <div className="rounded-xl bg-[#f1e9dc] border border-[#d8ccbb] p-3.5 overflow-x-auto">
                     <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-500 mb-1.5">
                       <Code2 className="h-3 w-3" /> Snippet
                     </div>

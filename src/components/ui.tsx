@@ -22,9 +22,9 @@ export function Button({
 }: ButtonProps) {
   const variants = {
     primary:
-      'bg-gradient-to-r from-blue-600 to-blue-500 text-white hover:from-blue-500 hover:to-blue-400 shadow-lg shadow-blue-950/50 ring-1 ring-blue-400/25',
+      'bg-[#1f1914] text-[#fff7ea] hover:bg-[#2f261f] shadow-md shadow-[#4a3418]/20',
     violet:
-      'bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 text-white hover:brightness-110 shadow-lg shadow-indigo-950/50 ring-1 ring-violet-400/25',
+      'bg-gradient-to-r from-[#e9a24c] to-[#f0b566] text-[#1e1813] hover:brightness-95 shadow-md shadow-[#4a3418]/15 ring-1 ring-[#c98528]/35',
     secondary:
       'bg-slate-800/75 text-slate-100 hover:bg-slate-700/80 border border-slate-700/70',
     ghost: 'bg-transparent text-slate-300 hover:bg-white/[0.06] hover:text-white',
@@ -164,7 +164,7 @@ export function Modal({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1f1914]/50 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       onClick={(e) => {
@@ -243,11 +243,11 @@ export function ProgressBar({
 }) {
   const pct = max > 0 ? Math.min(100, Math.max(0, (value / max) * 100)) : 0;
   const fills = {
-    blue: 'from-blue-500 to-cyan-400',
-    violet: 'from-blue-500 to-violet-500',
-    emerald: 'from-emerald-500 to-teal-400',
-    amber: 'from-amber-500 to-yellow-400',
-    rose: 'from-rose-500 to-orange-400',
+    blue: 'from-[#e9a24c] to-[#c98528]',
+    violet: 'from-[#c98528] to-[#80500f]',
+    emerald: 'from-[#047857] to-[#065f46]',
+    amber: 'from-[#e9a24c] to-[#a85d0c]',
+    rose: 'from-[#be123c] to-[#881337]',
   };
   return (
     <div className={cn('h-2 w-full overflow-hidden rounded-full bg-slate-800/90', className)}>
@@ -290,8 +290,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             key={item.id}
             className={cn(
               'pointer-events-auto glass-panel flex items-start gap-2.5 rounded-xl px-4 py-3 text-xs font-medium shadow-2xl',
-              item.type === 'success' && 'border-emerald-500/35 text-emerald-200',
-              item.type === 'error' && 'border-rose-500/35 text-rose-200',
+              item.type === 'success' && 'border-emerald-500/35 text-emerald-300',
+              item.type === 'error' && 'border-rose-500/35 text-rose-300',
               item.type === 'info' && 'border-blue-500/35 text-blue-100'
             )}
           >

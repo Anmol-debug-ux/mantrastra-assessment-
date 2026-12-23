@@ -117,7 +117,7 @@ export default function AdminOverviewPage() {
                 value: `${stats.scheduledQuizzes}`,
                 sub: `${stats.liveQuizzes} live right now`,
                 icon: CalendarClock,
-                tone: 'text-cyan-400 bg-cyan-500/12 ring-cyan-500/20',
+                tone: 'text-cyan-300 bg-cyan-500/12 ring-cyan-500/20',
                 href: '/admin/schedule',
               },
               {
@@ -193,7 +193,7 @@ export default function AdminOverviewPage() {
           {/* Pending recovery alert */}
           {stats.pendingRecoveryRequests > 0 && (
             <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5 text-xs text-amber-200">
+              <div className="flex items-center gap-2.5 text-xs text-amber-300">
                 <Bell className="h-4 w-4 text-amber-400 shrink-0" />
                 <span>
                   <strong>{stats.pendingRecoveryRequests}</strong> password recovery request
@@ -242,7 +242,7 @@ export default function AdminOverviewPage() {
                   {topTwo.map((member) => (
                     <div
                       key={member.uid}
-                      className="rounded-2xl border border-blue-400/25 bg-gradient-to-br from-blue-600/12 via-indigo-600/8 to-violet-600/12 p-4"
+                      className="rounded-2xl border border-[#e9a24c]/35 bg-gradient-to-br from-[#e9a24c]/12 via-[#f8f3ea] to-[#fffaf2] p-4"
                     >
                       <div className="flex items-center justify-between">
                         <Badge tone={member.rank === 1 ? 'amber' : 'blue'}>

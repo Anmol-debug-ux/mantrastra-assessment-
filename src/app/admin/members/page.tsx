@@ -457,7 +457,7 @@ export default function AdminMembersPage() {
               <div className="flex items-center justify-between gap-2 rounded-lg bg-slate-950/60 px-3 py-2">
                 <div>
                   <div className="text-[10px] text-slate-500">Temporary Password</div>
-                  <div className="font-mono text-sm text-amber-200">{issuedCreds.password}</div>
+                  <div className="font-mono text-sm text-amber-300">{issuedCreds.password}</div>
                 </div>
                 <Button
                   size="sm"

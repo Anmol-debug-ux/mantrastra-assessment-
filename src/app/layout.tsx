@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, JetBrains_Mono, Instrument_Serif } from 'next/font/google';
 import { AuthProvider } from '@/components/AuthProvider';
 import { ToastProvider } from '@/components/ui';
 import './globals.css';
@@ -16,6 +16,13 @@ const jetbrains = JetBrains_Mono({
   variable: '--font-jetbrains',
 });
 
+const instrument = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-instrument',
+});
+
 export const metadata: Metadata = {
   title: 'MANTRASTRA – Team Assessment Portal',
   description:
@@ -30,9 +37,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${jakarta.variable} ${jetbrains.variable} dark h-full antialiased`}
+      className={`${jakarta.variable} ${jetbrains.variable} ${instrument.variable} h-full antialiased`}
     >
-      <body className="min-h-full font-sans text-slate-100 selection:bg-blue-500/30 selection:text-blue-100">
+      <body className="min-h-full font-sans text-slate-100 selection:bg-amber-500/30">
         <ToastProvider>
           <AuthProvider>{children}</AuthProvider>
         </ToastProvider>

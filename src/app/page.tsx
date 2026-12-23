@@ -118,8 +118,8 @@ export default function LoginPage() {
     <main className="relative min-h-screen w-full overflow-hidden flex items-center justify-center px-4 py-10">
       {/* Ambient background grid & soft accent orbs */}
       <div className="pointer-events-none fixed inset-0 bg-grid-subtle opacity-60" />
-      <div className="pointer-events-none fixed -top-40 -left-32 h-[420px] w-[420px] rounded-full bg-blue-600/18 blur-[120px]" />
-      <div className="pointer-events-none fixed -bottom-44 -right-32 h-[460px] w-[460px] rounded-full bg-violet-600/16 blur-[130px]" />
+      <div className="pointer-events-none fixed -top-40 -left-32 h-[420px] w-[420px] rounded-full bg-amber-500/15 blur-[120px]" />
+      <div className="pointer-events-none fixed -bottom-44 -right-32 h-[460px] w-[460px] rounded-full bg-[#e9a24c]/12 blur-[130px]" />
 
       <div className="relative z-10 w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Hero Column */}
@@ -137,9 +137,9 @@ export default function LoginPage() {
               AI Code Arena · Private Selection Portal
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white leading-[1.06]">
+            <h1 className="font-serif text-5xl sm:text-6xl font-normal tracking-tight text-white leading-[1.02]">
               MANTRASTRA
-              <span className="block mt-1.5 text-xl sm:text-2xl font-semibold tracking-[0.14em] bg-gradient-to-r from-blue-400 via-indigo-300 to-violet-400 bg-clip-text text-transparent">
+              <span className="block mt-1.5 font-sans text-lg sm:text-xl font-semibold tracking-[0.14em] bg-gradient-to-r from-[#9c6316] via-[#c98528] to-[#5f3a0a] bg-clip-text text-transparent">
                 TEAM ASSESSMENT PORTAL
               </span>
             </h1>
@@ -191,7 +191,7 @@ export default function LoginPage() {
         >
           <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
             {mode === 'local-test' && (
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-amber-200 flex items-center gap-2">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-[11px] text-amber-300 flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-400" />
                 <span>
                   <strong>LOCAL TEST MODE</strong> (non-production QA backend). Production builds
@@ -206,11 +206,11 @@ export default function LoginPage() {
                   <AlertTriangle className="h-4 w-4 shrink-0" />
                   Firebase Configuration Required
                 </div>
-                <p className="text-amber-200/85 leading-relaxed">
+                <p className="text-amber-300 leading-relaxed">
                   Add the following environment variables in <code className="font-mono text-amber-100">.env.local</code> or
                   Vercel Project Settings, then run <code className="font-mono text-amber-100">npm run provision</code>:
                 </p>
-                <ul className="list-disc pl-4 space-y-0.5 font-mono text-[10px] text-amber-200/90 max-h-28 overflow-y-auto">
+                <ul className="list-disc pl-4 space-y-0.5 font-mono text-[10px] text-amber-300 max-h-28 overflow-y-auto">
                   {missingEnvKeys.map((k) => (
                     <li key={k}>{k}</li>
                   ))}
@@ -220,14 +220,14 @@ export default function LoginPage() {
 
             {/* Header */}
             <div>
-              <h2 className="text-xl font-bold text-white">Sign in to Portal</h2>
+              <h2 className="font-serif text-3xl font-normal text-white">Sign in to Portal</h2>
               <p className="mt-1 text-xs text-slate-400">
                 Select your role mode and authenticate with your assigned username.
               </p>
             </div>
 
             {/* Dual Role Switcher */}
-            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-950/70 p-1.5 border border-white/[0.06]">
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl bg-[#f1e9dc] p-1.5 border border-[#ebe1d1]">
               <button
                 type="button"
                 onClick={() => {
@@ -237,7 +237,7 @@ export default function LoginPage() {
                 className={cn(
                   'relative flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all cursor-pointer',
                   loginMode === 'member'
-                    ? 'bg-gradient-to-r from-blue-600/90 to-indigo-600/90 text-white shadow-md shadow-blue-950/60 ring-1 ring-blue-400/30'
+                    ? 'bg-[#1f1914] text-[#fff7ea] shadow-sm'
                     : 'text-slate-400 hover:text-slate-200'
                 )}
               >
@@ -253,7 +253,7 @@ export default function LoginPage() {
                 className={cn(
                   'relative flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold transition-all cursor-pointer',
                   loginMode === 'admin'
-                    ? 'bg-gradient-to-r from-violet-600/90 to-blue-600/90 text-white shadow-md shadow-violet-950/60 ring-1 ring-violet-400/30'
+                    ? 'bg-[#1f1914] text-[#fff7ea] shadow-sm'
                     : 'text-slate-400 hover:text-slate-200'
                 )}
               >
@@ -279,7 +279,7 @@ export default function LoginPage() {
               {error && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-200 flex items-start gap-2"
+                  className="rounded-xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-300 flex items-start gap-2"
                 >
                   <AlertTriangle className="h-4 w-4 shrink-0 text-rose-400 mt-0.5" />
                   <span>{error}</span>

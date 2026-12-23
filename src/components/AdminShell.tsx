@@ -103,14 +103,14 @@ export function AdminShell({
               className={cn(
                 'group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all',
                 active
-                  ? 'bg-gradient-to-r from-blue-600/25 to-violet-600/20 text-white border border-blue-400/25 shadow-sm'
+                  ? 'bg-[#1f1914] text-[#fff7ea] border border-[#1f1914] shadow-sm'
                   : 'text-slate-400 hover:bg-white/[0.05] hover:text-slate-100 border border-transparent'
               )}
             >
               <item.icon
                 className={cn(
                   'h-4 w-4 shrink-0 transition-colors',
-                  active ? 'text-blue-400' : 'text-slate-500 group-hover:text-slate-300'
+                  active ? 'text-[#e9a24c]' : 'text-slate-500 group-hover:text-slate-300'
                 )}
               />
               <span className="truncate">{item.label}</span>
@@ -147,7 +147,7 @@ export function AdminShell({
   return (
     <div className="min-h-screen flex bg-transparent">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:fixed lg:inset-y-0 border-r border-white/[0.07] bg-[#060c1b]/90 backdrop-blur-xl z-30">
+      <aside className="hidden lg:flex lg:w-64 lg:shrink-0 lg:flex-col lg:fixed lg:inset-y-0 border-r border-white/[0.07] bg-[#fffaf2]/95 backdrop-blur-xl z-30">
         {sidebarContent}
       </aside>
 
@@ -155,10 +155,10 @@ export function AdminShell({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-[#1f1914]/50 backdrop-blur-sm"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[#060c1b] border-r border-white/[0.1] h-full">
+          <aside className="relative z-10 flex w-72 max-w-[85vw] flex-col bg-[#fffaf2] border-r border-white/[0.1] h-full">
             <button
               onClick={() => setMobileOpen(false)}
               className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-400 hover:text-white cursor-pointer"
@@ -173,7 +173,7 @@ export function AdminShell({
 
       {/* Main Content */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#060c1b]/80 backdrop-blur-xl">
+        <header className="sticky top-0 z-20 border-b border-white/[0.06] bg-[#fffaf2]/90 backdrop-blur-xl">
           <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-7 py-4">
             <div className="flex items-center gap-3 min-w-0 flex-1">
               <button
@@ -184,7 +184,7 @@ export function AdminShell({
                 <Menu className="h-5 w-5" />
               </button>
               <div className="min-w-0">
-                <h1 className="text-lg sm:text-xl font-bold text-white leading-tight">{title}</h1>
+                <h1 className="font-serif text-2xl sm:text-[1.75rem] font-normal text-white leading-tight">{title}</h1>
                 {subtitle && (
                   <p className="text-xs text-slate-400 mt-0.5 leading-snug">{subtitle}</p>
                 )}

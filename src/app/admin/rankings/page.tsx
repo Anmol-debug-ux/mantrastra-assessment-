@@ -81,7 +81,7 @@ export default function AdminRankingsPage() {
       ) : (
         <div className="space-y-6">
           {/* Top Two Recommendation Banner */}
-          <GlassCard className="p-6 border-blue-400/25 bg-gradient-to-br from-blue-600/12 via-indigo-600/8 to-violet-600/12 space-y-4">
+          <GlassCard className="p-6 border-[#e9a24c]/35 bg-gradient-to-br from-[#e9a24c]/12 via-[#f8f3ea] to-[#fffaf2] space-y-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-violet-300">
@@ -262,7 +262,7 @@ export default function AdminRankingsPage() {
                       </div>
                       <div className="text-[11px] text-slate-400">
                         Missing:{' '}
-                        <span className="text-amber-200">
+                        <span className="text-amber-300">
                           {r.missingQuizzes.map((m) => m.quizTitle).join(', ') || 'Inactive account'}
                         </span>
                       </div>

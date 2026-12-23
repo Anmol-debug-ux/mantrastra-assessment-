@@ -82,7 +82,7 @@ export default function AdminAnalyticsPage() {
               <div>
                 <h2 className="text-sm font-bold text-white">Team Average Score by Quiz</h2>
                 <p className="text-xs text-slate-400">
-                  Blue = Git &amp; GitHub · Violet = Prompt Engineering
+                  Amber = Git &amp; GitHub · Espresso = Prompt Engineering
                 </p>
               </div>
               <Badge tone="neutral">All Submitted Attempts</Badge>
@@ -232,7 +232,7 @@ export default function AdminAnalyticsPage() {
                     <GlassCard className="p-5 space-y-3">
                       <div className="flex items-center justify-between">
                         <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                          <Zap className="h-4 w-4 text-cyan-400" />
+                          <Zap className="h-4 w-4 text-cyan-300" />
                           Answered Quickly (≤8s)
                         </h3>
                         <Badge tone="amber">
